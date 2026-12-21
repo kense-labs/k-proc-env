@@ -1,11 +1,16 @@
-# 环境变量快照接口草案
+# 环境变量快照接口
 
-建议导入名为 `proc_env`。以下为讨论用伪签名，未承诺 K ABI。
+导入名为 `proc_env`。
 
-```text
-snapshot_env(input, options) -> Result
-env_diagnostic(error) -> Diagnostic
-```
+## 公开函数
+
+- `env_diagnostic(key: const u8[:]) -> const u8[:]` — 校验 POSIX 环境变量名，合法返回空串，否则返回错误原因。
+- `is_valid_key(key: const u8[:]) -> bool` — 判断环境变量名是否合法。
+- `snapshot_env(key: const u8[:], out: u8[>..]&) -> bool` — 读取合法环境变量的值并追加至 `out`。
+- `has_env(key: const u8[:]) -> bool` — 判断合法环境变量是否存在。
+- `snapshot_or(key: const u8[:], fallback: const u8[:], out: u8[>..]&) -> bool` — 存在时追加环境变量值，不存在时追加 `fallback`；键名非法返回 `false`。
+- `format_override(out: u8[>..]&, key: const u8[:], val: const u8[:]) -> bool` — 校验并编码 `KEY=VAL\0` 格式的环境覆盖项。
+- `parse_override(entry: const u8[:], key_out: u8[>..]&, val_out: u8[>..]&) -> bool` — 解析 `KEY=VAL` 条目并校验键名合法性。
 
 | 契约 | 含义 |
 | --- | --- |
